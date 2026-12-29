@@ -335,7 +335,11 @@ async def async_setup_entry(
             for metric_key, metric_spec in metric_specs.items():
                 if metric_spec.get("aggregation") not in supported_aggregations:
                     continue
-                default_unit = str(metric_spec.get("unit_of_measurement", "W"))
+                # Formula and daily meter specs carry the values directly.
+                meta = metric_spec.get("fallback_meta", metric_spec)
+                default_unit = str(
+                    meta.get("unit") or meta.get("unit_of_measurement") or "W"
+                )
                 combined_entities.append(
                     CombinedSumSensor(
                         coordinator,
@@ -343,6 +347,8 @@ async def async_setup_entry(
                         metric_key,
                         str(metric_spec.get("name", metric_key)),
                         unit=default_unit,
+                        device_class=meta.get("device_class"),
+                        state_class=meta.get("state_class"),
                     )
                 )
             async_add_entities(combined_entities)

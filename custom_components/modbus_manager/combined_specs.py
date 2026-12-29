@@ -121,6 +121,20 @@ _TOTAL_CONSUMED_OPERANDS: dict[str, dict[str, Any]] = {
     },
 }
 
+
+# Metadata used while the source value is missing (source values win).
+# Separate key: "unit_of_measurement" would trigger unit conversion.
+def _meta(unit: str, device_class: str, state_class: str) -> dict[str, str]:
+    return {"unit": unit, "device_class": device_class, "state_class": state_class}
+
+
+_POWER = _meta("W", "power", "measurement")
+_ENERGY = _meta("kWh", "energy", "total_increasing")
+_LIFETIME_ENERGY = _meta("kWh", "energy", "total")
+_BATTERY = _meta("%", "battery", "measurement")
+_TEMPERATURE = _meta("°C", "temperature", "measurement")
+_FREQUENCY = _meta("Hz", "frequency", "measurement")
+
 # Numeric sensor metrics per combination type.
 COMBINED_SENSOR_METRIC_SPECS: dict[str, dict[str, dict[str, Any]]] = {
     "inverter_inverter": {
@@ -131,18 +145,21 @@ COMBINED_SENSOR_METRIC_SPECS: dict[str, dict[str, dict[str, Any]]] = {
                 "active_power",
                 "meter_active_power",
             ],
+            "fallback_meta": _POWER,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_total_dc_power": {
             "name": "Combined Total DC Power",
             "source_candidates": ["total_dc_power"],
+            "fallback_meta": _POWER,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_daily_pv_generation": {
             "name": "Combined Daily PV Generation",
             "source_candidates": ["daily_pv_generation"],
+            "fallback_meta": _ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
@@ -153,48 +170,56 @@ COMBINED_SENSOR_METRIC_SPECS: dict[str, dict[str, dict[str, Any]]] = {
                 "pv_power_total",
                 "pv_total_power",
             ],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_daily_exported_energy": {
             "name": "Combined Daily Exported Energy",
             "source_candidates": ["daily_exported_energy"],
+            "fallback_meta": _ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_total_exported_energy": {
             "name": "Combined Total Exported Energy",
             "source_candidates": ["total_exported_energy"],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_daily_imported_energy": {
             "name": "Combined Daily Imported Energy",
             "source_candidates": ["daily_imported_energy"],
+            "fallback_meta": _ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_total_imported_energy": {
             "name": "Combined Total Imported Energy",
             "source_candidates": ["total_imported_energy"],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_daily_direct_energy_consumption": {
             "name": "Combined Daily Direct Energy Consumption",
             "source_candidates": ["daily_direct_energy_consumption"],
+            "fallback_meta": _ENERGY,
             "aggregation": "sum",
             "required_sources": "both",
         },
         "combined_inverter_temperature_max": {
             "name": "Combined Inverter Temperature Max",
             "source_candidates": ["inverter_temperature"],
+            "fallback_meta": _TEMPERATURE,
             "aggregation": "max",
             "required_sources": "any",
         },
         "combined_grid_frequency_avg": {
             "name": "Combined Grid Frequency Avg",
             "source_candidates": ["grid_frequency"],
+            "fallback_meta": _FREQUENCY,
             "aggregation": "avg",
             "required_sources": "any",
         },
@@ -205,66 +230,77 @@ COMBINED_SENSOR_METRIC_SPECS: dict[str, dict[str, dict[str, Any]]] = {
             "name": "Inverter Total Active Power",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["total_active_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_inverter_total_dc_power": {
             "name": "Inverter Total DC Power",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["total_dc_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_inverter_daily_pv_generation": {
             "name": "Inverter Daily PV Generation",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["daily_pv_generation"],
+            "fallback_meta": _ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_total_pv_generation": {
             "name": "Inverter Total PV Generation",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["total_pv_generation"],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_daily_battery_charge": {
             "name": "Inverter Daily Battery Charge",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["daily_battery_charge"],
+            "fallback_meta": _ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_daily_battery_discharge": {
             "name": "Inverter Daily Battery Discharge",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["daily_battery_discharge"],
+            "fallback_meta": _ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_total_battery_charge": {
             "name": "Inverter Total Battery Charge",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["total_battery_charge"],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_total_battery_discharge": {
             "name": "Inverter Total Battery Discharge",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["total_battery_discharge"],
+            "fallback_meta": _LIFETIME_ENERGY,
             "aggregation": "single",
         },
         "combined_inverter_battery_power": {
             "name": "Inverter Battery Power",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["battery_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_inverter_battery_level": {
             "name": "Inverter Battery Level",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["battery_level"],
+            "fallback_meta": _BATTERY,
             "aggregation": "single",
         },
         "combined_inverter_load_power": {
             "name": "Inverter Load Power",
             "source": SOURCE_ROLE_INVERTER,
             "source_candidates": ["load_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         # --- iHomeManager: house grid (GRID.CT) ---
@@ -272,54 +308,63 @@ COMBINED_SENSOR_METRIC_SPECS: dict[str, dict[str, dict[str, Any]]] = {
             "name": "iHM Grid Active Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["meter_active_power_raw"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_ihm_import_power": {
             "name": "iHM Import Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["import_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_ihm_export_power": {
             "name": "iHM Export Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["export_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_ihm_load_power": {
             "name": "iHM Load Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["load_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_ihm_grid_import_energy": {
             "name": "iHM Grid Import Energy",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["grid_import_energy"],
+            "fallback_meta": _ENERGY,
             "aggregation": "single",
         },
         "combined_ihm_grid_export_energy": {
             "name": "iHM Grid Export Energy",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["grid_export_energy"],
+            "fallback_meta": _ENERGY,
             "aggregation": "single",
         },
         "combined_ihm_battery_power": {
             "name": "iHM Battery Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["battery_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         "combined_ihm_battery_level": {
             "name": "iHM Battery Level",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["battery_level"],
+            "fallback_meta": _BATTERY,
             "aggregation": "single",
         },
         "combined_ihm_total_active_power": {
             "name": "iHM Total Active Power",
             "source": SOURCE_ROLE_IHM,
             "source_candidates": ["total_active_power"],
+            "fallback_meta": _POWER,
             "aggregation": "single",
         },
         # Persistent daily grid totals derived from iHM cumulative energy (issue #50).

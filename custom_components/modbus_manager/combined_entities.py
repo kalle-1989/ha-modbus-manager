@@ -160,9 +160,13 @@ class CombinedSumSensor(
         key: str,
         name: str,
         unit: str = "W",
+        device_class: str | None = None,
+        state_class: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         self._key = key
+        self._default_device_class = device_class
+        self._default_state_class = state_class
         self.assign_fixed_identity(
             unique_id=_combined_unique_id(entry, key),
             name=name,
@@ -205,12 +209,12 @@ class CombinedSumSensor(
     @property
     def device_class(self) -> Any:
         """Use device class from source template metadata."""
-        return self._metric_meta().get("device_class")
+        return self._metric_meta().get("device_class") or self._default_device_class
 
     @property
     def state_class(self) -> Any:
         """Use state class from source template metadata."""
-        return self._metric_meta().get("state_class")
+        return self._metric_meta().get("state_class") or self._default_state_class
 
     @property
     def suggested_display_precision(self) -> int | None:
